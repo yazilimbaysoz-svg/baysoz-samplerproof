@@ -1,0 +1,89 @@
+{
+  "name": "adversarial-tampered-pipeline",
+  "description": "Adversarial fixtures: flipped random flag, mutated rv, lowered threshold, revived dropped span, inconsistent decision and malformed encodings.",
+  "mode": "pipeline",
+  "spans": [
+    {
+      "traceId": "0af7651916cd43dd8448eb211c80319c",
+      "spanId": "b7ad6b7169203331",
+      "name": "root",
+      "flags": 3,
+      "tracestate": "ot=th:c;rv:e0000000000000",
+      "stage": "root",
+      "sequence": 0
+    },
+    {
+      "traceId": "0af7651916cd43dd8448eb211c80319c",
+      "spanId": "b7ad6b7169203332",
+      "name": "tampered-downstream",
+      "flags": 1,
+      "tracestate": "ot=th:8;rv:a0000000000000",
+      "stage": "collector",
+      "sequence": 1
+    },
+    {
+      "traceId": "0af7651916cd43dd8448eb211c80319c",
+      "spanId": "b7ad6b7169203333",
+      "name": "erased-randomness",
+      "flags": 0,
+      "tracestate": "ot=th:c",
+      "stage": "collector",
+      "sequence": 2
+    },
+    {
+      "traceId": "0af7651916cd43dd8448eb211c80319c",
+      "spanId": "b7ad6b7169203334",
+      "name": "revived-span",
+      "flags": 3,
+      "tracestate": "ot=th:e;rv:e0000000000000",
+      "stage": "destination",
+      "sequence": 3
+    },
+    {
+      "traceId": "1bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "c0ffee0000000001",
+      "name": "decision-mismatch",
+      "flags": 1,
+      "tracestate": "ot=th:fd70a4;rv:0a000000000000",
+      "stage": "root",
+      "sequence": 0
+    },
+    {
+      "traceId": "2bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "c0ffee0000000002",
+      "name": "noncanonical-th",
+      "flags": 1,
+      "tracestate": "ot=th:c0;rv:e0000000000000",
+      "stage": "root",
+      "sequence": 0
+    },
+    {
+      "traceId": "3bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "c0ffee0000000003",
+      "name": "invalid-th",
+      "flags": 1,
+      "tracestate": "ot=th:FD70A4;rv:e0000000000000",
+      "stage": "root",
+      "sequence": 0
+    },
+    {
+      "traceId": "4cf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "c0ffee0000000004",
+      "name": "duplicate-and-unknown",
+      "flags": 1,
+      "tracestate": "ot=th:c;th:8;zz:1;rv:e0000000000000",
+      "stage": "root",
+      "sequence": 0
+    },
+    {
+      "traceId": "4cf92f3577b34da6a3ce929d0e0e4736,",
+      "spanId": "c0ffee0000000005",
+      "name": "invalid-traceid",
+      "flags": 1,
+      "tracestate": "ot=th:c;rv:e0000000000000",
+      "stage": "root",
+      "sequence": 0
+    }
+  ],
+  "attribution": "Baysöz Labs <baysozlabs@proton.me>"
+}

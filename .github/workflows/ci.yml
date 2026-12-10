@@ -1,0 +1,107 @@
+name: ci
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: quality-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5
+        with:
+          enable-cache: true
+
+      - name: Create environment and install
+        run: |
+          uv venv
+          uv pip install -e .
+          uv pip install pytest ruff semgrep
+
+      - name: Version attribution
+        run: uv run baysoz-samplerproof --version
+
+      - name: Unit tests
+        run: uv run pytest -q
+
+      - name: Ruff static analysis
+        run: uv run ruff check --select E,F,W,S,B .
+
+      - name: Semgrep security scan
+        run: uv run semgrep --config p/default --error .
+
+      - name: Conformance self-check (clean fixture)
+        run: uv run baysoz-samplerproof scan tests/fixtures/clean.json
+
+      - name: Conformance self-check (adversarial fixture expected to fail)
+        run: |
+          if uv run baysoz-samplerproof scan tests/fixtures/tampered.json --format sarif > tampered.sarif; then
+            echo "expected the adversarial fixture to fail the gate" >&2
+            exit 1
+          fi
+
+      - name: Upload SARIF
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: samplerproof-sarif
+          path: tampered.sarif
+          if-no-files-found: ignore
+
+  package:
+    name: package-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Set up Python and uv
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5
+
+      - name: Build wheel and sdist
+        run: |
+          uv venv
+          uv pip install build
+          uv run python -m build
+
+      - name: Verify wheel metadata attribution
+        run: |
+          uv run python - <<'PY'
+          from pathlib import Path
+          import zipfile
+
+          wheels = sorted(Path("dist").glob("*.whl"))
+          assert wheels, "no wheel produced"
+          with zipfile.ZipFile(wheels[0]) as archive:
+              metadata = [n for n in archive.namelist() if n.endswith("METADATA")][0]
+              text = archive.read(metadata).decode("utf-8")
+          assert "Baysöz Labs" in text, "missing Baysöz Labs attribution"
+          assert "baysozlabs@proton.me" in text, "missing contact email"
+          print("wheel metadata attribution verified")
+          PY

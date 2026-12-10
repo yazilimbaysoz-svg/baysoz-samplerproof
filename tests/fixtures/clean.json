@@ -1,0 +1,35 @@
+{
+  "name": "clean-consistent-pipeline",
+  "description": "A root, a parent-based child and an equalizing downstream stage that all preserve 25%/12.5% consistent sampling.",
+  "mode": "pipeline",
+  "spans": [
+    {
+      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "00f067aa0ba902b7",
+      "name": "checkout-root",
+      "flags": 3,
+      "tracestate": "ot=th:c;rv:e0000000000000",
+      "stage": "root",
+      "sequence": 0
+    },
+    {
+      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "a1b2c3d4e5f60718",
+      "name": "checkout-child",
+      "flags": 3,
+      "tracestate": "ot=th:c;rv:e0000000000000",
+      "stage": "parent",
+      "sequence": 1
+    },
+    {
+      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "spanId": "1122334455667788",
+      "name": "gateway-equalizer",
+      "flags": 3,
+      "tracestate": "ot=th:e;rv:e0000000000000",
+      "stage": "downstream",
+      "sequence": 2
+    }
+  ],
+  "attribution": "Baysöz Labs <baysozlabs@proton.me>"
+}
